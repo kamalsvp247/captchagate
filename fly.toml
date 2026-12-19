@@ -1,10 +1,10 @@
-# CaptchaGate — Fly.io configuration
-# Single machine + persistent volume (SQLite lives on /data).
-# Set the app secret before deploying:
-#   fly secrets set APP_SECRET=$(openssl rand -hex 32) -a captchagate
+# fly.toml app configuration file generated for captchagate on 2026-12-19T14:04:29Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
 
 app = "captchagate"
-primary_region = "sin"
+primary_region = 'sin'
 
 [build]
   dockerfile = "Dockerfile"
@@ -22,24 +22,15 @@ primary_region = "sin"
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = true
   auto_start_machines = true
   min_machines_running = 1
-  processes = ["app"]
-
-  [http_service.concurrency]
-    type = "requests"
-    soft_limit = 200
-    hard_limit = 250
-
-  [[http_service.checks]]
-    grace_period = "5s"
-    interval = "30s"
-    method = "GET"
-    path = "/healthz"
-    timeout = "5s"
+  processes = ['app']
+  checks = [{ grace_period = '5s', interval = '30s', method = 'GET', path = '/healthz', timeout = '5s' }]
+  concurrency = { hard_limit = 250, soft_limit = 200, type = 'requests' }
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "512mb"
+  size = 'shared-cpu-1x'
+  memory = '1gb'
   cpus = 1
+  cpu_kind = 'shared'
