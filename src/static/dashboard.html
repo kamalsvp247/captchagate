@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — CaptchaGate</title>
+  <meta name="description" content="Manage your CaptchaGate API keys, provider secrets, verification console and billing.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="page-dashboard">
+<header class="app-topbar">
+  <div class="container app-topbar-inner">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5.5-3.4 9.5-8 11-4.6-1.5-8-5.5-8-11V6l8-3z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg></span>CaptchaGate</a>
+    <button class="app-menu-btn" id="app-menu" type="button" aria-label="Toggle dashboard navigation">☰</button>
+    <nav class="app-tabs" id="app-tabs" aria-label="Dashboard sections" hidden>
+      <button class="tab active" type="button" data-view="overview">Overview</button>
+      <button class="tab" type="button" data-view="keys">API Keys</button>
+      <button class="tab" type="button" data-view="providers">Providers</button>
+      <button class="tab" type="button" data-view="console">Console</button>
+      <button class="tab" type="button" data-view="billing">Billing</button>
+    </nav>
+    <div class="app-user" id="app-user" hidden>
+      <span class="user-email" id="user-email"></span>
+      <a class="btn btn-ghost btn-sm" href="/docs">Docs</a>
+      <button class="btn btn-outline btn-sm" type="button" id="logout-btn">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="container app-main">
+  <section id="auth-view" class="auth-wrap hidden">
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" type="button" data-auth-mode="login">Sign in</button>
+        <button class="auth-tab" type="button" data-auth-mode="signup">Create account</button>
+      </div>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="sub" id="auth-sub">Sign in to manage your API keys, providers and usage.</p>
+      <form id="auth-form" class="form-grid">
+        <div class="field">
+          <label for="auth-email">Email</label>
+          <input class="input" id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input class="input" id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required>
+          <p class="hint" id="auth-pass-hint"></p>
+        </div>
+        <button class="btn btn-primary auth-submit" id="auth-submit" type="submit">Sign in</button>
+      </form>
+      <p class="auth-alt" id="auth-alt"></p>
+    </div>
+  </section>
+
+  <section id="app-view" class="hidden">
+    <div id="view-overview" class="view">
+      <div class="view-head">
+        <div>
+          <h1>Overview</h1>
+          <p>Usage, latency and recent verifications for your account.</p>
+        </div>
+        <span class="badge badge-cyan" id="plan-badge">Free plan</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">Usage this month</div>
+          <div class="stat-value" id="stat-usage">—</div>
+          <div class="stat-sub" id="stat-usage-sub">—</div>
+          <div class="progress"><div id="usage-bar"></div></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Success rate · 30d</div>
+          <div class="stat-value" id="stat-success">—</div>
+          <div class="stat-sub" id="stat-success-sub">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Avg latency · 30d</div>
+          <div class="stat-value" id="stat-latency">—</div>
+          <div class="stat-sub">Across all providers</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Active API keys</div>
+          <div class="stat-value" id="stat-keys">—</div>
+          <div class="stat-sub" id="stat-keys-sub">—</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head"><h2>Verifications — last 14 days</h2></div>
+          <div class="chart" id="chart"></div>
+          <div class="chart-labels" id="chart-labels"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Quick start</h2><a class="small muted" href="/docs">Full docs →</a></div>
+          <div class="code-snippet">
+            <button class="copy-btn" type="button" data-copy-target="#quickstart-code">Copy</button>
+            <div class="code-block" id="quickstart-code">
+              <div class="code-body"><pre>curl https://captchagate.fly.dev/v1/verify \
+  -H "Authorization: Bearer $CAPTCHAGATE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"captchagate","token":"&lt;token&gt;"}'</pre></div>
+            </div>
+          </div>
+          <p class="hint">Create an API key in the <strong>API Keys</strong> tab, then send it as a Bearer token.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Recent verifications</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Time</th><th>Provider</th><th>Result</th><th>Latency</th><th>Source</th><th>Error</th></tr></thead>
+            <tbody id="recent-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-keys" class="view hidden">
+      <div class="view-head">
+        <div>
+          <h1>API keys</h1>
+          <p>Secret keys for calling <span class="mono">POST /v1/verify</span> from your backend.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="create-key-btn">Create API key</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead>
+            <tbody id="keys-rows"></tbody>
+          </table>
+        </div>
+        <p class="hint">Keys are shown in full only once at creation. CaptchaGate stores a SHA-256 hash, so a lost key cannot be recovered — create a new one and revoke the old one.</p>
+      </div>
+    </div>
+
+    <div id="view-providers" class="view hidden">
+      <div class="view-head">
+        <div>
+          <h1>Providers</h1>
+          <p>Verify with the built-in challenge, or connect an external CAPTCHA secret.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Built-in CaptchaGate widget</h2><span class="badge badge-green">Active · no setup required</span></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="widget-site-key">Site key (public)</label>
+            <div class="inline">
+              <input class="input mono field-grow" id="widget-site-key" readonly>
+              <button class="btn btn-outline btn-sm" type="button" id="copy-site-key">Copy</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="widget-origins">Allowed origins (optional)</label>
+            <input class="input mono" id="widget-origins" placeholder="https://example.com, http://localhost:3000">
+            <p class="hint">Leave empty to allow any site. When set, only these origins may solve challenges for your site key. This dashboard's origin is always allowed so you can test.</p>
+          </div>
+          <div><button class="btn btn-outline" type="button" id="save-widget-settings">Save widget settings</button></div>
+        </div>
+        <div class="widget-embed">
+          <div class="panel-head"><h2>Embed snippet</h2></div>
+          <div class="code-snippet">
+            <button class="copy-btn" type="button" data-copy-target="#widget-embed-code">Copy</button>
+            <div class="code-block" id="widget-embed-code"><div class="code-body"><pre id="widget-embed-pre"></pre></div></div>
+          </div>
+          <p class="hint">The snippet adds a hidden <span class="mono">captchagate-token</span> input to your form. Verify it server-side with <span class="mono">provider: "captchagate"</span> — see the <a href="/docs#widget">docs</a>.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>External providers</h2><span class="hint">Secrets are encrypted at rest</span></div>
+        <div class="provider-list" id="provider-list"></div>
+      </div>
+    </div>
+
+    <div id="view-console" class="view hidden">
+      <div class="view-head">
+        <div>
+          <h1>Test console</h1>
+          <p>Run a real verification against your configured providers. Console calls count toward your monthly quota.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field">
+              <label for="console-provider">Provider</label>
+              <select class="select" id="console-provider"></select>
+            </div>
+            <div id="console-widget-wrap" class="hidden">
+              <label>Solve the challenge</label>
+              <iframe id="console-widget" class="demo-frame" title="CaptchaGate test widget"></iframe>
+              <p class="hint">After the widget shows “Verified”, the pass token is filled in below automatically.</p>
+            </div>
+            <div class="field">
+              <label for="console-token">Token</label>
+              <textarea class="textarea" id="console-token" placeholder="Paste the token from the provider widget"></textarea>
+            </div>
+            <div id="console-recaptcha-opts" class="inline hidden">
+              <div class="field">
+                <label for="console-min-score">Min score</label>
+                <input class="input" id="console-min-score" type="number" min="0" max="1" step="0.1" value="0.5">
+              </div>
+              <div class="field">
+                <label for="console-action">Expected action</label>
+                <input class="input" id="console-action" placeholder="login">
+              </div>
+            </div>
+            <div><button class="btn btn-primary" type="button" id="console-run">Run verification</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Response</h2></div>
+          <pre class="code-mini" id="console-output">Run a verification to see the normalized response.</pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-billing" class="view hidden">
+      <div class="view-head">
+        <div>
+          <h1>Billing</h1>
+          <p>Upgrade when you need more volume. Hard caps mean no surprise overage bills.</p>
+        </div>
+        <span class="badge badge-cyan" id="billing-plan-badge">Free plan</span>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Current plan</h2></div>
+        <div id="billing-current"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Plans</h2><span class="hint" id="billing-note"></span></div>
+        <div class="pricing-grid" id="billing-plans"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal-backdrop" class="modal-backdrop hidden">
+  <div class="modal" id="modal-content" role="dialog" aria-modal="true"></div>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script src="/assets/dashboard.js" defer></script>
+</body>
+</html>

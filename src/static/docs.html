@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docs — CaptchaGate</title>
+  <meta name="description" content="CaptchaGate API documentation: verify Turnstile, hCaptcha, reCAPTCHA, Friendly Captcha, ALTCHA and the built-in proof-of-work widget with one endpoint.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="page-docs">
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5.5-3.4 9.5-8 11-4.6-1.5-8-5.5-8-11V6l8-3z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg></span>CaptchaGate</a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="nav-links">
+      <a href="/#features">Features</a>
+      <a href="/#providers">Providers</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="/login">Sign in</a>
+      <a class="btn btn-primary" href="/signup">Start free</a>
+    </div>
+  </div>
+</header>
+
+<div class="container docs-wrap">
+  <aside class="docs-nav" aria-label="Documentation sections">
+    <a href="#quickstart">Quickstart</a>
+    <a href="#auth">Authentication</a>
+    <a href="#verify">POST /v1/verify</a>
+    <a href="#widget">Built-in widget</a>
+    <a href="#providers">Provider setup</a>
+    <a href="#errors">Error codes</a>
+    <a href="#limits">Rate limits &amp; quotas</a>
+    <a href="#billing">Billing &amp; plans</a>
+    <a href="#selfhost">Self-hosting</a>
+  </aside>
+
+  <main class="docs-content">
+    <h1>Documentation</h1>
+    <p>CaptchaGate gives you one endpoint to verify CAPTCHA tokens from six providers, plus a built-in privacy-first challenge you can embed on any site. This guide takes you from zero to a verified request in a few minutes.</p>
+
+    <h2 id="quickstart">Quickstart</h2>
+    <p>1. <a href="/signup">Create a free account</a>. Your first API key is shown once after sign-up — copy it into an environment variable such as <code>CAPTCHAGATE_API_KEY</code>.</p>
+    <p>2. Make a verification request:</p>
+    <div class="code-snippet">
+      <button class="copy-btn" data-copy-target="#qs-curl">Copy</button>
+      <div class="code-block" id="qs-curl">
+        <div class="code-head">Verify a token</div>
+        <div class="code-body"><pre>curl https://captchagate.fly.dev/v1/verify \
+  -H "Authorization: Bearer $CAPTCHAGATE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "turnstile",
+    "token": "&lt;token from your frontend&gt;",
+    "remoteip": "203.0.113.10"
+  }'</pre></div>
+      </div>
+    </div>
+    <p>3. The response is normalized across every provider:</p>
+    <div class="code-block">
+      <div class="code-head">200 OK</div>
+      <div class="code-body"><pre>{
+  "success": true,
+  "provider": "turnstile",
+  "verification_id": 42,
+  "latency_ms": 138,
+  "error_codes": [],
+  "details": {
+    "hostname": "example.com",
+    "challenge_ts": "2026-12-19T08:21:04.000Z",
+    "action": "login"
+  },
+  "timestamp": "2026-12-19T08:21:04.412Z"
+}</pre></div>
+    </div>
+    <div class="note">Always make authorization decisions on the boolean <code>success</code> field — not on the HTTP status alone. A request can succeed at the HTTP layer (200) while the CAPTCHA token itself is rejected (<code>success: false</code>).</div>
+
+    <h2 id="auth">Authentication</h2>
+    <p>Authenticate server-to-server calls with either header:</p>
+    <div class="code-block">
+      <div class="code-head">Headers</div>
+      <div class="code-body"><pre>Authorization: Bearer cg_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+X-API-Key: cg_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</pre></div>
+    </div>
+    <ul>
+      <li>API keys start with <code>cg_live_</code> and are shown only once at creation. CaptchaGate stores only their SHA-256 hash.</li>
+      <li>Keep keys in server-side environment variables. Never ship them in browser code or mobile apps.</li>
+      <li>Revoke a key at any time from <strong>Dashboard → API Keys</strong>; revocation is immediate.</li>
+      <li>Missing or invalid keys return <code>401 invalid_api_key</code>.</li>
+    </ul>
+
+    <h2 id="verify">POST /v1/verify</h2>
+    <p><span class="endpoint"><span class="method">POST</span> /v1/verify</span></p>
+    <p>Verifies one CAPTCHA token. Every accepted call counts as one verification against your monthly quota, whether the token passes or fails.</p>
+    <h3>Request body</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>provider</code></td><td>string</td><td><strong>Required.</strong> One of <code>captchagate</code>, <code>turnstile</code>, <code>hcaptcha</code>, <code>recaptcha</code>, <code>friendly</code>, <code>altcha</code>.</td></tr>
+        <tr><td><code>token</code></td><td>string</td><td><strong>Required.</strong> The response token from the CAPTCHA widget (for <code>captchagate</code>, the token from the built-in widget; for <code>altcha</code>, the base64 payload).</td></tr>
+        <tr><td><code>secret</code></td><td>string</td><td>Optional. Overrides the provider secret saved in the dashboard for this one request.</td></tr>
+        <tr><td><code>remoteip</code></td><td>string</td><td>Optional. End-user IP address, forwarded to Turnstile, hCaptcha and reCAPTCHA.</td></tr>
+        <tr><td><code>min_score</code></td><td>number</td><td>Optional, reCAPTCHA only. Minimum v3 score between <code>0</code> and <code>1</code>. Defaults to the dashboard setting or <code>0.5</code>.</td></tr>
+        <tr><td><code>expected_action</code></td><td>string</td><td>Optional, reCAPTCHA v3 only. Rejects tokens whose <code>action</code> does not match.</td></tr>
+      </tbody>
+    </table>
+    <h3>Response fields</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>success</code></td><td>boolean</td><td><code>true</code> only when the token is valid and passes any score / action checks.</td></tr>
+        <tr><td><code>provider</code></td><td>string</td><td>The provider that was verified.</td></tr>
+        <tr><td><code>verification_id</code></td><td>number</td><td>Row id in your verification log.</td></tr>
+        <tr><td><code>latency_ms</code></td><td>number</td><td>Time spent verifying, in milliseconds.</td></tr>
+        <tr><td><code>error_codes</code></td><td>string[]</td><td>Empty on success. On failure, machine-readable reasons (see <a href="#errors">Error codes</a>).</td></tr>
+        <tr><td><code>details</code></td><td>object</td><td>Normalized provider metadata: <code>hostname</code>, <code>challenge_ts</code>, <code>score</code>, <code>action</code>, <code>credit</code>, <code>origin</code>, etc. when available.</td></tr>
+        <tr><td><code>upstream_error</code></td><td>boolean</td><td>Present and <code>true</code> when the provider could not be reached or returned an unreadable response. Treat as retryable / fail-open according to your risk tolerance.</td></tr>
+        <tr><td><code>timestamp</code></td><td>string</td><td>ISO-8601 time the verification completed.</td></tr>
+      </tbody>
+    </table>
+    <h3>HTTP status codes</h3>
+    <table>
+      <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>200</code></td><td>Verification ran. Inspect <code>success</code> and <code>error_codes</code>.</td></tr>
+        <tr><td><code>400</code></td><td>Malformed JSON or invalid fields (<code>missing_provider</code>, <code>unknown_provider</code>, <code>missing_token</code>, <code>invalid_min_score</code>…).</td></tr>
+        <tr><td><code>401</code></td><td>Missing or invalid API key (<code>invalid_api_key</code>).</td></tr>
+        <tr><td><code>422</code></td><td>The provider has no stored secret and none was passed (<code>provider_not_configured</code>). Not counted against quota.</td></tr>
+        <tr><td><code>429</code></td><td><code>rate_limited</code> (per-minute limit) or <code>quota_exceeded</code> (monthly cap).</td></tr>
+      </tbody>
+    </table>
+    <p>Rate limit and quota headers are attached to every accepted call: <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code>, <code>X-Quota-Limit</code>, <code>X-Quota-Used</code>, <code>X-Quota-Remaining</code>.</p>
+    <h3>More examples</h3>
+    <div class="code-snippet">
+      <button class="copy-btn" data-copy-target="#verify-examples">Copy</button>
+      <div class="code-block" id="verify-examples">
+        <div class="code-head">Examples — reCAPTCHA v3 and built-in challenge</div>
+        <div class="code-body"><pre># reCAPTCHA v3 with score + action checks
+curl https://captchagate.fly.dev/v1/verify \
+  -H "Authorization: Bearer $CAPTCHAGATE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"recaptcha","token":"03AGdBq…","min_score":0.7,"expected_action":"checkout"}'
+
+# Built-in CaptchaGate challenge token
+curl https://captchagate.fly.dev/v1/verify \
+  -H "Authorization: Bearer $CAPTCHAGATE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"captchagate","token":"eyJ0eXAi…"}'
+
+# Friendly Captcha (site key is taken from the dashboard if saved there)
+curl https://captchagate.fly.dev/v1/verify \
+  -H "Authorization: Bearer $CAPTCHAGATE_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"provider":"friendly","token":"…"}'</pre></div>
+      </div>
+    </div>
+
+    <h2 id="widget">Built-in CaptchaGate widget</h2>
+    <p>The built-in challenge needs no third-party account, sets no cookies and makes no third-party requests. It is a proof-of-work: your browser finds a nonce such that <code>SHA-256(salt + nonce)</code> starts with a number of zero hex digits, and the server checks the answer in microseconds.</p>
+    <h3>1. Add the script and container</h3>
+    <div class="code-snippet">
+      <button class="copy-btn" data-copy-target="#doc-embed">Copy</button>
+      <div class="code-block" id="doc-embed">
+        <div class="code-head">HTML</div>
+        <div class="code-body"><pre>&lt;script src="https://captchagate.fly.dev/widget.js" defer&gt;&lt;/script&gt;
+
+&lt;form method="POST" action="/submit"&gt;
+  &lt;div class="captchagate" data-sitekey="cg_site_your_site_key"&gt;&lt;/div&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</pre></div>
+      </div>
+    </div>
+    <p>Your site key (<code>cg_site_…</code>) is public and lives in <strong>Dashboard → Providers → Built-in CaptchaGate widget</strong>. The script renders a 300×50 challenge inside an iframe and adds a hidden input named <code>captchagate-token</code> to the surrounding form.</p>
+    <ul>
+      <li>Customize the hidden input name with <code>data-input-name="my_token"</code>.</li>
+      <li>For forms rendered dynamically, call <code>CaptchaGate.render(element)</code> or <code>CaptchaGate.scan(root)</code> after inserting the markup.</li>
+      <li>The container emits a <code>captchagate:verified</code> DOM event with <code>event.detail.token</code> when the challenge completes.</li>
+      <li>Optionally restrict which sites may use your site key by setting <strong>Allowed origins</strong> in the dashboard (for example <code>https://example.com</code>). The dashboard origin is always allowed for testing.</li>
+    </ul>
+    <h3>2. Verify the token on your server</h3>
+    <div class="code-snippet">
+      <button class="copy-btn" data-copy-target="#doc-node">Copy</button>
+      <div class="code-block" id="doc-node">
+        <div class="code-head">Node.js (Express) — server-side verification</div>
+        <div class="code-body"><pre>import express from 'express';
+
+const app = express();
+app.use(express.urlencoded({ extended: true }));
+
+app.post('/submit', async (req, res) =&gt; {
+  const token = req.body['captchagate-token'];
+  const response = await fetch('https://captchagate.fly.dev/v1/verify', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.CAPTCHAGATE_API_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ provider: 'captchagate', token })
+  });
+  const result = await response.json();
+
+  if (!result.success) {
+    return res.status(400).send('Human verification failed. Please try again.');
+  }
+  // Token is valid — process the form.
+  res.send('Thanks!');
+});</pre></div>
+      </div>
+    </div>
+    <ul>
+      <li>Pass tokens are valid for 10 minutes.</li>
+      <li>Each pass token can be consumed once. A second verification returns <code>token_already_used</code>.</li>
+      <li>A token only verifies for the account that owns the site key that issued it (<code>token_wrong_account</code> otherwise).</li>
+    </ul>
+
+    <h2 id="providers">Provider setup</h2>
+    <p>Save each provider's secret once under <strong>Dashboard → Providers</strong>. Secrets are encrypted with AES-256-GCM before being written to the database and are never returned by the API (only the last four characters are shown as a hint). You can also pass <code>secret</code> directly in a verification request instead of saving it.</p>
+    <table>
+      <thead><tr><th>Provider id</th><th>Secret to store</th><th>Where to find it</th></tr></thead>
+      <tbody>
+        <tr><td><code>turnstile</code></td><td>Secret Key</td><td>Cloudflare dashboard → Turnstile → your widget → Settings.</td></tr>
+        <tr><td><code>hcaptcha</code></td><td>Secret Key</td><td>hCaptcha dashboard → Sites → your site.</td></tr>
+        <tr><td><code>recaptcha</code></td><td>Secret Key</td><td>Google reCAPTCHA admin console → your site. Optional default <code>min_score</code> and <code>expected_action</code> can be saved alongside it.</td></tr>
+        <tr><td><code>friendly</code></td><td>API Key (starts with <code>A1…</code>)</td><td>Friendly Captcha dashboard → API Keys. Optionally store your public site key too; it is sent with the siteverify request.</td></tr>
+        <tr><td><code>altcha</code></td><td>HMAC Key</td><td>The HMAC key your backend uses to create ALTCHA challenges. CaptchaGate verifies the payload locally (SHA-1, SHA-256 or SHA-512, including <code>expires</code>).</td></tr>
+      </tbody>
+    </table>
+    <div class="note">For ALTCHA, use a v1 challenge payload produced with your HMAC key. CaptchaGate recomputes the challenge hash from <code>salt + number</code>, checks the HMAC signature and honours the <code>expires</code> parameter embedded in the salt.</div>
+
+    <h2 id="errors">Error codes</h2>
+    <h3>Verification results (<code>error_codes</code> in a 200 response)</h3>
+    <table>
+      <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>token_invalid</code></td><td>Built-in pass token is malformed or has an invalid signature.</td></tr>
+        <tr><td><code>token_expired</code></td><td>Built-in pass token is older than 10 minutes.</td></tr>
+        <tr><td><code>token_already_used</code></td><td>Built-in pass token was already consumed by a previous verification.</td></tr>
+        <tr><td><code>token_wrong_account</code></td><td>Built-in pass token belongs to a different account's site key.</td></tr>
+        <tr><td><code>score-below-threshold</code></td><td>reCAPTCHA score was lower than <code>min_score</code>.</td></tr>
+        <tr><td><code>action-mismatch</code></td><td>reCAPTCHA v3 action did not match <code>expected_action</code>.</td></tr>
+        <tr><td><code>invalid_payload</code></td><td>ALTCHA payload is not valid base64 JSON or is missing required fields.</td></tr>
+        <tr><td><code>unsupported_algorithm</code></td><td>ALTCHA payload uses an algorithm other than SHA-1, SHA-256 or SHA-512.</td></tr>
+        <tr><td><code>invalid_solution</code></td><td>ALTCHA hash or signature did not match.</td></tr>
+        <tr><td><code>expired</code></td><td>ALTCHA challenge has passed its embedded expiry time.</td></tr>
+        <tr><td><code>upstream_unreachable</code></td><td>CaptchaGate could not reach the provider (network error or timeout). <code>upstream_error: true</code> is set.</td></tr>
+        <tr><td><code>upstream_error</code></td><td>The provider returned a non-JSON or error response. <code>upstream_error: true</code> is set.</td></tr>
+        <tr><td>Provider codes</td><td>Codes such as <code>missing-input-response</code>, <code>invalid-input-response</code>, <code>timeout-or-duplicate</code>, <code>bad-request</code>, <code>response_invalid</code>, <code>response_timeout</code>, <code>response_duplicate</code> are passed through from the upstream provider.</td></tr>
+      </tbody>
+    </table>
+    <h3>API error codes (top-level <code>error</code> field on non-200 responses)</h3>
+    <table>
+      <thead><tr><th>Code</th><th>Status</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>invalid_api_key</code></td><td>401</td><td>Missing, malformed, revoked or unknown API key.</td></tr>
+        <tr><td><code>missing_provider</code></td><td>400</td><td>No <code>provider</code> field was sent.</td></tr>
+        <tr><td><code>unknown_provider</code></td><td>400</td><td>Provider is not one of the supported ids.</td></tr>
+        <tr><td><code>missing_token</code></td><td>400</td><td>No <code>token</code> field was sent.</td></tr>
+        <tr><td><code>provider_not_configured</code></td><td>422</td><td>No saved secret for this provider and no <code>secret</code> in the request.</td></tr>
+        <tr><td><code>rate_limited</code></td><td>429</td><td>Per-minute request limit exceeded. Check <code>Retry-After</code>.</td></tr>
+        <tr><td><code>quota_exceeded</code></td><td>429</td><td>Monthly verification quota exceeded. Upgrade in the dashboard.</td></tr>
+        <tr><td><code>invalid_json</code></td><td>400</td><td>Request body was not a JSON object.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="limits">Rate limits &amp; quotas</h2>
+    <table>
+      <thead><tr><th>Plan</th><th>Verifications / month</th><th>Requests / minute</th><th>Active API keys</th></tr></thead>
+      <tbody>
+        <tr><td>Free</td><td>1,000</td><td>60</td><td>3</td></tr>
+        <tr><td>Pro</td><td>50,000</td><td>600</td><td>20</td></tr>
+        <tr><td>Business</td><td>500,000</td><td>3,000</td><td>100</td></tr>
+      </tbody>
+    </table>
+    <p>Monthly quotas reset at 00:00 UTC on the first day of each month. Rate limits use a sliding 60-second window per API key. Going over a limit never causes overage charges — calls simply return <code>429</code> until the window resets, the month rolls over, or you upgrade.</p>
+
+    <h2 id="billing">Billing &amp; plans</h2>
+    <p>Paid plans are billed monthly through Stripe. When Stripe is configured on the deployment, <strong>Dashboard → Billing → Upgrade</strong> creates a Stripe Checkout subscription session and redirects you to Stripe. The <code>checkout.session.completed</code>, <code>customer.subscription.updated</code> and <code>customer.subscription.deleted</code> webhook events update the account plan automatically.</p>
+    <p>The following server secrets enable billing:</p>
+    <table>
+      <thead><tr><th>Variable</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>STRIPE_SECRET_KEY</code></td><td>Stripe secret API key (<code>sk_live_…</code> or <code>sk_test_…</code>).</td></tr>
+        <tr><td><code>STRIPE_PRICE_PRO</code></td><td>Stripe recurring Price ID for the Pro plan.</td></tr>
+        <tr><td><code>STRIPE_PRICE_BUSINESS</code></td><td>Stripe recurring Price ID for the Business plan.</td></tr>
+        <tr><td><code>STRIPE_WEBHOOK_SECRET</code></td><td>Signing secret of the webhook endpoint pointing to <code>https://your-domain/v1/stripe/webhook</code>.</td></tr>
+      </tbody>
+    </table>
+    <p>Without these variables the product still works — the billing page simply explains that checkout is not configured yet.</p>
+
+    <h2 id="selfhost">Self-hosting</h2>
+    <p>CaptchaGate is a single Node.js 22 process with SQLite and no npm dependencies. The source code is on <a href="https://github.com/nithiyarasanb/captchagate">GitHub</a>.</p>
+    <div class="code-snippet">
+      <button class="copy-btn" data-copy-target="#doc-run">Copy</button>
+      <div class="code-block" id="doc-run">
+        <div class="code-head">Run locally</div>
+        <div class="code-body"><pre>git clone https://github.com/nithiyarasanb/captchagate.git
+cd captchagate
+APP_SECRET=change-me-to-a-long-random-string npm start
+# open http://localhost:8080</pre></div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>Variable</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>APP_SECRET</code></td><td>required in production</td><td>Signs pass tokens and encrypts provider secrets. Use at least 32 random bytes (for example <code>openssl rand -hex 32</code>).</td></tr>
+        <tr><td><code>BASE_URL</code></td><td><code>http://localhost:8080</code></td><td>Public URL of the deployment, used for cookie security and links.</td></tr>
+        <tr><td><code>PORT</code></td><td><code>8080</code></td><td>HTTP listen port.</td></tr>
+        <tr><td><code>DATA_DIR</code></td><td><code>./data</code></td><td>Directory for the SQLite database (mount a persistent volume on Fly.io).</td></tr>
+        <tr><td><code>DB_PATH</code></td><td><code>$DATA_DIR/captchagate.db</code></td><td>Optional explicit database path.</td></tr>
+        <tr><td><code>NODE_ENV</code></td><td><code>development</code></td><td>Set to <code>production</code> on servers; requires <code>APP_SECRET</code>.</td></tr>
+        <tr><td><code>WIDGET_DIFFICULTY</code></td><td><code>4</code></td><td>Number of leading hex zeros for the built-in widget's proof-of-work.</td></tr>
+        <tr><td><code>DEMO_DIFFICULTY</code></td><td><code>3</code></td><td>Difficulty for the public landing-page demo.</td></tr>
+      </tbody>
+    </table>
+    <p>On Fly.io, create an app with a volume mounted at <code>/data</code>, set the secrets with <code>fly secrets set</code>, and run <code>fly deploy</code>. The included <code>fly.toml</code> and <code>Dockerfile</code> are ready to go.</p>
+
+    <div class="note">Need help or found a bug? Open an issue on <a href="https://github.com/nithiyarasanb/captchagate/issues">GitHub</a> or email <a href="mailto:nithiyarasanb@gmail.com">nithiyarasanb@gmail.com</a>.</div>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2026 CaptchaGate. Built by Nithiyarasan B.</span>
+      <span><a href="/">Home</a> · <a href="/#pricing">Pricing</a> · <a href="/dashboard">Dashboard</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+</body>
+</html>

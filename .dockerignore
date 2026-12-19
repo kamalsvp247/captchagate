@@ -1,0 +1,13 @@
+.git
+.gitignore
+.dockerignore
+data
+node_modules
+test
+README.md
+fly.toml
+*.log
+*.db
+*.db-wal
+*.db-shm
+.env

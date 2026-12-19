@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CaptchaGate — One API to verify every CAPTCHA</title>
+  <meta name="description" content="Unified CAPTCHA verification API for developers. Verify Cloudflare Turnstile, hCaptcha, reCAPTCHA, Friendly Captcha and ALTCHA with one endpoint — plus a built-in privacy-first proof-of-work widget. Free tier: 1,000 checks/month.">
+  <meta name="theme-color" content="#060a13">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <meta property="og:title" content="CaptchaGate — One API to verify every CAPTCHA">
+  <meta property="og:description" content="One endpoint for Turnstile, hCaptcha, reCAPTCHA, Friendly Captcha, ALTCHA and a built-in privacy-first challenge. Start free.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://captchagate.fly.dev/">
+</head>
+<body class="page-landing">
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5.5-3.4 9.5-8 11-4.6-1.5-8-5.5-8-11V6l8-3z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg></span>CaptchaGate</a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="nav-links" id="nav-links">
+      <a href="#features">Features</a>
+      <a href="#providers">Providers</a>
+      <a href="#pricing">Pricing</a>
+      <a href="/docs">Docs</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-ghost" href="/login">Sign in</a>
+      <a class="btn btn-primary" href="/signup">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="pill">⚡ CAPTCHA verification API for developers</span>
+        <h1>One API to verify <span class="grad">every CAPTCHA</span>.</h1>
+        <p class="lead">Stop wiring five different CAPTCHA backends. CaptchaGate verifies Cloudflare Turnstile, hCaptcha, reCAPTCHA, Friendly Captcha and ALTCHA with one endpoint — plus a built-in privacy-first challenge that works with zero third-party accounts.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="/signup">Start free — 1,000 checks/mo</a>
+          <a class="btn btn-outline btn-lg" href="/docs">Read the docs</a>
+        </div>
+        <div class="hero-meta">No credit card required · 5-minute setup · Cancel anytime</div>
+      </div>
+      <div class="hero-demo card">
+        <div class="card-head"><span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span><span class="card-title">live demo — built-in challenge</span></div>
+        <div class="demo-body">
+          <iframe id="demo-widget" class="demo-frame" src="/widget/frame?demo=1" title="CaptchaGate live demo"></iframe>
+          <p class="demo-hint">This challenge is running right now: a lightweight proof-of-work. No puzzles, no third-party trackers, no cookies.</p>
+          <div class="code-mini">
+            <pre>const res = await fetch("https://captchagate.fly.dev/v1/verify", {
+  method: "POST",
+  headers: { Authorization: "Bearer cg_live_…" },
+  body: JSON.stringify({ provider: "captchagate", token })
+});</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container provider-strip">
+    Works with
+    <span>Cloudflare Turnstile</span><span>hCaptcha</span><span>reCAPTCHA v2/v3</span><span>Friendly Captcha</span><span>ALTCHA</span><span>Built-in challenge</span>
+  </div>
+
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Built for developers</div>
+        <h2>All the CAPTCHA plumbing,<br>none of the busywork.</h2>
+        <p class="sub">Add one verification call to your backend and get a single, normalized response no matter which CAPTCHA your frontend uses.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></svg></div>
+          <h3>One verification endpoint</h3>
+          <p>POST a provider name and token to <span class="mono">/v1/verify</span>. Get <span class="mono">success</span>, error codes, latency and normalized details back.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5.5-3.4 9.5-8 11-4.6-1.5-8-5.5-8-11V6l8-3z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg></div>
+          <h3>Six providers, one bill</h3>
+          <p>Turnstile, hCaptcha, reCAPTCHA v2/v3, Friendly Captcha, ALTCHA — and our own privacy-first proof-of-work challenge.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 9l3 3-3 3"/><path d="M13 15h4"/></svg></div>
+          <h3>Drop-in widget</h3>
+          <p>One script tag adds a cookie-free proof-of-work challenge. The hidden token is posted with your form, ready to verify server-side.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19V3"/></svg></div>
+          <h3>Usage dashboard &amp; quotas</h3>
+          <p>Live usage, success rates, latency and recent verification logs. Hard monthly caps protect you from surprise bills.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/><path d="M12 14v2"/></svg></div>
+          <h3>Secrets encrypted at rest</h3>
+          <p>Provider secrets are encrypted with AES-256-GCM and never returned by the API. API keys are stored as SHA-256 hashes.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/></svg></div>
+          <h3>Stripe-ready billing</h3>
+          <p>Free, Pro and Business plans with quotas and rate limits. Connect Stripe Checkout and start charging without writing billing code.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">How it works</div>
+        <h2>From zero to verified in three steps.</h2>
+        <p class="sub">Keep the CAPTCHA widget you already use, or use ours. Your backend only needs to know about CaptchaGate.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Create an account</h3>
+          <p>Sign up and copy your API key. The free plan includes 1,000 verifications per month — no card required.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Add the widget or provider secret</h3>
+          <p>Use the built-in CaptchaGate widget, or paste the secret key for Turnstile, hCaptcha, reCAPTCHA, Friendly Captcha or ALTCHA in the dashboard.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Verify server-side</h3>
+          <p>Send the token from your form to <span class="mono">/v1/verify</span>. Accept the request only when <span class="mono">success</span> is true.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="code-snippet">
+          <button class="copy-btn" data-copy-target="#embed-code">Copy</button>
+          <div class="code-block" id="embed-code">
+            <div class="code-head">Embed the widget — HTML</div>
+            <div class="code-body"><pre>&lt;script src="https://captchagate.fly.dev/widget.js" defer&gt;&lt;/script&gt;
+
+&lt;form method="POST" action="/submit"&gt;
+  &lt;div class="captchagate" data-sitekey="cg_site_your_key"&gt;&lt;/div&gt;
+  &lt;button type="submit"&gt;Submit&lt;/button&gt;
+&lt;/form&gt;</pre></div>
+          </div>
+        </div>
+        <div class="code-snippet">
+          <button class="copy-btn" data-copy-target="#verify-code">Copy</button>
+          <div class="code-block" id="verify-code">
+            <div class="code-head">Verify the token — curl</div>
+            <div class="code-body"><pre>curl https://captchagate.fly.dev/v1/verify \
+  -H "Authorization: Bearer cg_live_…" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "provider": "captchagate",
+    "token": "&lt;token from form&gt;"
+  }'</pre></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="providers">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Supported providers</div>
+        <h2>Use the CAPTCHA you already trust.</h2>
+        <p class="sub">Bring your own provider keys, or skip third parties entirely with the built-in challenge. Either way, one API call verifies the response.</p>
+      </div>
+      <div class="provider-grid">
+        <article class="provider-card">
+          <div class="provider-logo">CG</div>
+          <div><h3>CaptchaGate Challenge</h3><p>Built-in proof-of-work widget. Cookie-free, no account, no puzzles. Ships with every plan.</p></div>
+        </article>
+        <article class="provider-card">
+          <div class="provider-logo">CF</div>
+          <div><h3>Cloudflare Turnstile</h3><p>Verify Turnstile tokens against Cloudflare's siteverify endpoint with your secret key.</p></div>
+        </article>
+        <article class="provider-card">
+          <div class="provider-logo">hC</div>
+          <div><h3>hCaptcha</h3><p>Verify hCaptcha response tokens, including hostname, challenge timestamp and error codes.</p></div>
+        </article>
+        <article class="provider-card">
+          <div class="provider-logo">rC</div>
+          <div><h3>reCAPTCHA v2 / v3</h3><p>Verify v2 and v3 tokens with optional minimum-score and expected-action checks.</p></div>
+        </article>
+        <article class="provider-card">
+          <div class="provider-logo">FC</div>
+          <div><h3>Friendly Captcha</h3><p>Verify Friendly Captcha v2 responses through the official siteverify API.</p></div>
+        </article>
+        <article class="provider-card">
+          <div class="provider-logo">AL</div>
+          <div><h3>ALTCHA</h3><p>Verify self-hosted ALTCHA proof-of-work payloads locally with your HMAC key.</p></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">Pricing</div>
+        <h2>Start free. Upgrade when you grow.</h2>
+        <p class="sub">Every plan includes all providers, the built-in widget, the dashboard and usage analytics. Hard caps mean no surprise overage bills.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="plan">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">$0 <span>/ forever</span></div>
+          <div class="plan-tagline">For side projects, prototypes and testing the integration.</div>
+          <ul>
+            <li>1,000 verifications / month</li>
+            <li>60 requests / minute</li>
+            <li>3 active API keys</li>
+            <li>All six providers</li>
+            <li>Built-in proof-of-work widget</li>
+          </ul>
+          <a class="btn btn-outline" href="/signup">Start free</a>
+        </div>
+        <div class="plan featured">
+          <div class="plan-badge">Most popular</div>
+          <div class="plan-name">Pro</div>
+          <div class="plan-price">$19 <span>/ month</span></div>
+          <div class="plan-tagline">For production apps and growing SaaS products.</div>
+          <ul>
+            <li>50,000 verifications / month</li>
+            <li>600 requests / minute</li>
+            <li>20 active API keys</li>
+            <li>Everything in Free</li>
+            <li>Priority email support</li>
+          </ul>
+          <a class="btn btn-primary" href="/signup">Start with Pro</a>
+        </div>
+        <div class="plan">
+          <div class="plan-name">Business</div>
+          <div class="plan-price">$99 <span>/ month</span></div>
+          <div class="plan-tagline">For high-traffic sites, platforms and agencies.</div>
+          <ul>
+            <li>500,000 verifications / month</li>
+            <li>3,000 requests / minute</li>
+            <li>100 active API keys</li>
+            <li>Everything in Pro</li>
+            <li>Priority support &amp; onboarding</li>
+          </ul>
+          <a class="btn btn-outline" href="mailto:nithiyarasanb@gmail.com?subject=CaptchaGate%20Business">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow">FAQ</div>
+        <h2>Questions, answered.</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is CaptchaGate a CAPTCHA solver?</summary>
+          <p>No. CaptchaGate is a verification API for site owners. It validates tokens that a human has already produced with a CAPTCHA widget — it does not solve, bypass or defeat CAPTCHAs. That keeps it compliant with provider terms and useful for legitimate forms, sign-ups and logins.</p>
+        </details>
+        <details>
+          <summary>Do I need an account with Cloudflare, Google or hCaptcha?</summary>
+          <p>Only if you want to use those providers. The built-in CaptchaGate challenge works out of the box with no third-party account, no cookies and no external network calls from your users' browsers.</p>
+        </details>
+        <details>
+          <summary>How is usage counted?</summary>
+          <p>Every authenticated call to <span class="mono">/v1/verify</span> counts as one verification, whether the token passes or fails. Requests rejected for a missing key, bad input or an unconfigured provider are not counted.</p>
+        </details>
+        <details>
+          <summary>What happens when I hit my monthly quota?</summary>
+          <p>Verification calls return HTTP 429 with <span class="mono">error: "quota_exceeded"</span> until the next month or until you upgrade. Your site keeps running — you decide whether to accept or reject traffic while over quota.</p>
+        </details>
+        <details>
+          <summary>Can I self-host it?</summary>
+          <p>Yes. CaptchaGate is a Node.js 22 app with SQLite and zero npm dependencies. The source lives on <a href="https://github.com/nithiyarasanb/captchagate">GitHub</a>, and the README includes Fly.io deployment steps with a persistent volume.</p>
+        </details>
+        <details>
+          <summary>Where is my data stored?</summary>
+          <p>In SQLite on an encrypted Fly.io volume. Provider secrets are encrypted with AES-256-GCM using a server secret, API keys are stored as SHA-256 hashes, and passwords are hashed with scrypt. Verification logs store the provider, result, error code and latency — not the token.</p>
+        </details>
+        <details>
+          <summary>How do paid plans work?</summary>
+          <p>The deployment ships with Stripe Checkout and webhook support. Once the Stripe secrets are configured, upgrading from the dashboard redirects to a real subscription checkout and the webhook updates the account plan automatically.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="cta-band">
+        <h2>Ship CAPTCHA verification today.</h2>
+        <p>Create a free account, copy your key and make your first verification call in under five minutes.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary btn-lg" href="/signup">Start free</a>
+          <a class="btn btn-outline btn-lg" href="/docs">Explore the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5.5-3.4 9.5-8 11-4.6-1.5-8-5.5-8-11V6l8-3z"/><path d="M8.5 12l2.4 2.4 4.6-4.8"/></svg></span>CaptchaGate</a>
+        <p>One API to verify every CAPTCHA. Built for developers who would rather ship than integrate another anti-bot SDK.</p>
+      </div>
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="/dashboard">Dashboard</a>
+        </div>
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <a href="/docs">API docs</a>
+          <a href="https://github.com/nithiyarasanb/captchagate">GitHub</a>
+          <a href="/docs#errors">Error codes</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="mailto:nithiyarasanb@gmail.com">Contact</a>
+          <a href="https://fly.io">Fly.io</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 CaptchaGate. Built by Nithiyarasan B.</span>
+      <span>Deployed on Fly.io · Node.js + SQLite</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/site.js" defer></script>
+<script src="/assets/landing.js" defer></script>
+</body>
+</html>

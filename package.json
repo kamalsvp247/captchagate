@@ -1,0 +1,27 @@
+{
+  "name": "captchagate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CaptchaGate — unified CAPTCHA verification API and micro-SaaS. One endpoint for Turnstile, hCaptcha, reCAPTCHA, Friendly Captcha, ALTCHA and a built-in privacy-first proof-of-work widget.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "keywords": [
+    "captcha",
+    "captcha-verification",
+    "turnstile",
+    "hcaptcha",
+    "recaptcha",
+    "altcha",
+    "micro-saas",
+    "flyio"
+  ],
+  "author": "Nithiyarasan B <nithiyarasanb@gmail.com>",
+  "license": "UNLICENSED"
+}
